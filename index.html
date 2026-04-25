@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sweet Galaxy Icecream</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background: linear-gradient(120deg,#ff6ec4,#7873f5,#4ade80,#fbbf24);
+  background-size: 300% 300%;
+  animation: bg 10s infinite alternate;
+  text-align:center;
+}
+
+/* BACKGROUND ANIMATION */
+@keyframes bg {
+  0%{background-position:left;}
+  100%{background-position:right;}
+}
+
+/* TITLE */
+h1 {
+  color:white;
+  font-size:40px;
+  margin:15px;
+}
+
+/* HANGING ICECREAMS */
+.hanging {
+  position: fixed;
+  top: -10px;
+  font-size: 30px;
+  animation: swing 3s infinite ease-in-out;
+  z-index: 1;
+}
+
+@keyframes swing {
+  0% { transform: rotate(-10deg) translateY(0); }
+  50% { transform: rotate(10deg) translateY(10px); }
+  100% { transform: rotate(-10deg) translateY(0); }
+}
+
+/* NAV */
+nav {
+  background:white;
+  padding:10px;
+  display:flex;
+  justify-content:space-around;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+nav span {
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* SEARCH */
+.searchBox {
+  position:relative;
+}
+
+input {
+  padding:8px;
+  width:200px;
+}
+
+.suggestions {
+  position:absolute;
+  background:white;
+  width:200px;
+  max-height:180px;
+  overflow-y:auto;
+  display:none;
+  border:1px solid #ccc;
+  z-index:10;
+}
+
+.suggestions div {
+  padding:5px;
+  cursor:pointer;
+}
+
+.suggestions div:hover {
+  background:#eee;
+}
+
+/* SECTIONS */
+section {
+  display:none;
+  padding:20px;
+}
+
+.active {
+  display:block;
+}
+
+/* PRODUCTS */
+.container {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  padding:10px;
+  border-radius:15px;
+  box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.card img {
+  width:100%;
+  height:120px;
+  border-radius:10px;
+  object-fit:cover;
+}
+
+/* CART */
+.cartItem {
+  background:white;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+
+/* POPUPS */
+.popup {
+  display:none;
+  position:fixed;
+  top:20%;
+  left:50%;
+  transform:translateX(-50%);
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 0 15px black;
+  z-index:100;
+}
+
+.overlay {
+  display:none;
+  position:fixed;
+  top:0;left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+  z-index:99;
+}
+
+/* FOOTER */
+footer {
+  background:black;
+  color:white;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HANGING ICECREAMS -->
+<div class="hanging" style="left:5%;">🍦</div>
+<div class="hanging" style="left:15%;">🍨</div>
+<div class="hanging" style="left:25%;">🍦</div>
+<div class="hanging" style="left:35%;">🍧</div>
+<div class="hanging" style="left:45%;">🍦</div>
+<div class="hanging" style="left:55%;">🍨</div>
+<div class="hanging" style="left:65%;">🍦</div>
+<div class="hanging" style="left:75%;">🍧</div>
+<div class="hanging" style="left:85%;">🍦</div>
+
+<h1>🍦 SWEET GALAXY ICECREAM 🍦</h1>
+
+<!-- NAV -->
+<nav>
+  <span onclick="show('home')">Home</span>
+  <span onclick="show('offers')">Offers</span>
+  <span onclick="openCart()">Cart 🛒 (<span id="count">0</span>)</span>
+  <span onclick="openCheckout()">Buy 💳</span>
+  <span onclick="openLogin()">Login 🔐</span>
+
+  <div class="searchBox">
+    <input id="search" placeholder="Search icecream..." oninput="suggest()">
+    <div class="suggestions" id="suggest"></div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <h2>Welcome to Sweet Galaxy Icecream 🍦</h2>
+</section>
+
+<!-- OFFERS -->
+<section id="offers">
+  <h2>🔥 Offers</h2>
+  <p>Buy 2 Get 1 Free</p>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="active">
+  <h2>🍨 Ice Creams</h2>
+  <div class="container" id="list"></div>
+</section>
+
+<!-- CART -->
+<div class="overlay" id="ov1"></div>
+<div class="popup" id="cartBox">
+  <h2>Cart 🛒</h2>
+  <div id="cartItems"></div>
+  <button onclick="closeCart()">Close</button>
+</div>
+
+<!-- CHECKOUT -->
+<div class="overlay" id="ov2"></div>
+<div class="popup" id="checkout">
+  <h2>Payment 💳</h2>
+
+  <select id="pay">
+    <option>UPI</option>
+    <option>Card</option>
+    <option>Cash on Delivery</option>
+  </select><br><br>
+
+  <button onclick="order()">Place Order</button>
+</div>
+
+<!-- LOGIN -->
+<div class="overlay" id="ov3"></div>
+<div class="popup" id="login">
+  <h2>Login 🔐</h2>
+  <input placeholder="Username"><br><br>
+  <input type="password" placeholder="Password"><br><br>
+  <button onclick="alert('Login Successful')">Login</button>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2>📞 Contact</h2>
+  <input placeholder="Name"><br><br>
+  <input placeholder="Email"><br><br>
+  <input placeholder="Phone"><br><br>
+  <button onclick="alert('Message Sent')">Send</button>
+
+  <p>Email: support@sweetgalaxy.com</p>
+  <p>Phone: +91 99999 88888</p>
+  <p>Address: India</p>
+</section>
+
+<footer>© Sweet Galaxy Icecream</footer>
+
+<script>
+const items = [
+{n:"Strawberry",i:"https://images.unsplash.com/photo-1505253213348-cd54c92b37e2"},
+{n:"Chocolate",i:"https://images.unsplash.com/photo-1514516870926-2057609c3e10"},
+{n:"Mango",i:"https://images.unsplash.com/photo-1563805042-7684c019e1cb"},
+{n:"Blueberry",i:"https://images.unsplash.com/photo-1570197788417-0e82375c9371"},
+{n:"Butterscotch",i:"https://images.unsplash.com/photo-1612197527762-8cfb5b4f3f9f"}
+];
+
+let cart=[];
+
+/* LOAD */
+function load(){
+document.getElementById("list").innerHTML =
+items.map((x,i)=>`
+<div class="card">
+<img src="${x.i}">
+<h3>${x.n}</h3>
+<button onclick="add(${i})">Add 🛒</button>
+<button onclick="buy(${i})">Buy 💳</button>
+</div>
+`).join("");
+}
+
+/* CART */
+function add(i){
+cart.push(items[i]);
+document.getElementById("count").innerText=cart.length;
+}
+
+function openCart(){
+document.getElementById("ov1").style.display="block";
+document.getElementById("cartBox").style.display="block";
+render();
+}
+
+function closeCart(){
+document.getElementById("ov1").style.display="none";
+document.getElementById("cartBox").style.display="none";
+}
+
+function render(){
+document.getElementById("cartItems").innerHTML =
+cart.map((c,i)=>`
+<div class="cartItem">
+${c.n}
+<button onclick="remove(${i})">❌</button>
+</div>
+`).join("");
+}
+
+function remove(i){
+cart.splice(i,1);
+document.getElementById("count").innerText=cart.length;
+render();
+}
+
+/* BUY */
+function openCheckout(){
+document.getElementById("ov2").style.display="block";
+document.getElementById("checkout").style.display="block";
+}
+
+function order(){
+alert("Order Placed! Payment: "+document.getElementById("pay").value);
+cart=[];
+document.getElementById("count").innerText=0;
+}
+
+/* LOGIN */
+function openLogin(){
+document.getElementById("ov3").style.display="block";
+document.getElementById("login").style.display="block";
+}
+
+/* SEARCH */
+function suggest(){
+let v=document.getElementById("search").value.toLowerCase();
+let box=document.getElementById("suggest");
+
+if(!v){box.style.display="none";return;}
+
+let res=items.filter(x=>x.n.toLowerCase().includes(v));
+
+box.innerHTML=res.map(r=>`<div onclick="alert('Selected ${r.n}')">${r.n}</div>`).join("");
+box.style.display="block";
+}
+
+load();
+</script>
+
+</body>
+  </html>
